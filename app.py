@@ -110,17 +110,18 @@ if uploaded_file is not None:
         try:
             n_features = getattr(model, "n_features_in_", 30)
             
-            # Filter only numeric columns so text like 'Electronics' doesn't crash the model
+            # Extract only numeric columns
             df_numeric = df_batch.select_dtypes(include=[np.number])
             
-            if df_numeric.shape[1] < n_features:
-                # If there aren't enough numeric columns, pad with zeros or match dimensions
-                input_data = df_numeric.iloc[:, :n_features]
-            else:
-                input_data = df_numeric.iloc[:, :n_features]
+            # Create a properly sized array filled with zeros matching model's expected features
+            input_array = np.zeros((len(df_numeric), n_features))
+            
+            # Copy available numeric columns into the input array up to n_features
+            available_cols = min(df_numeric.shape[1], n_features)
+            input_array[:, :available_cols] = df_numeric.iloc[:, :available_cols].values
             
             if hasattr(model, "predict_proba"):
-                predictions = model.predict_proba(input_data)[:, 1]
+                predictions = model.predict_proba(input_array)[:, 1]
             else:
                 predictions = [0.0] * len(df_batch)
                 
