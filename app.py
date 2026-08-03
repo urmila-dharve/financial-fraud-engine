@@ -115,13 +115,18 @@ if uploaded_file is not None:
             
             # Create a properly sized array filled with zeros matching model's expected features
             input_array = np.zeros((len(df_numeric), n_features))
-            
-            # Copy available numeric columns into the input array up to n_features
             available_cols = min(df_numeric.shape[1], n_features)
             input_array[:, :available_cols] = df_numeric.iloc[:, :available_cols].values
             
             if hasattr(model, "predict_proba"):
-                predictions = model.predict_proba(input_array)[:, 1]
+                probs = model.predict_proba(input_array)
+                # Handle single-column vs multi-column probability outputs safely
+                if probs.ndim > 1 and probs.shape[1] > 1:
+                    predictions = probs[:, 1]
+                else:
+                    predictions = probs.flatten()
+            elif hasattr(model, "predict"):
+                predictions = model.predict(input_array)
             else:
                 predictions = [0.0] * len(df_batch)
                 
