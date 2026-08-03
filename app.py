@@ -39,7 +39,10 @@ with tab1:
         v14 = st.slider("PCA Feature V14 (Fraud Indicator)", -10.0, 5.0, -2.5)
 
     if st.button("Analyze Risk Profile"):
+        # Build an input array matching the 30 features expected by the model
         input_vector = np.zeros((1, 30))
+        
+        # Assign values based on your UI sliders
         input_vector[0, 0] = time_sec
         input_vector[0, 1] = v1
         input_vector[0, 2] = v2
@@ -47,6 +50,8 @@ with tab1:
         input_vector[0, 29] = amount
 
         fraud_probability = model.predict_proba(input_vector)[0][1]
+
+         
 
         with col2:
             st.subheader("Automated Fraud Assessment")
